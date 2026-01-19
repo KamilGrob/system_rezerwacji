@@ -1,7 +1,9 @@
 const router = require("express").Router();
 const pool = require("../db");
+const authorize = require("../middleware/authorization");
+const checkRole = require("../middleware/checkRole");
 
-router.post("/", async (req, res) => {
+router.post("/", authorize, checkRole(['ADMIN']), async (req, res) => {
   try {
     const { name, duration, price } = req.body;
     const newService = await pool.query(
@@ -15,7 +17,7 @@ router.post("/", async (req, res) => {
   }
 });
 
-router.get("/", async (req, res) => {
+router.get("/", authorize, async (req, res) => {
   try {
     const allServices = await pool.query("SELECT * FROM services");
     res.json(allServices.rows);
@@ -25,7 +27,7 @@ router.get("/", async (req, res) => {
   }
 });
 
-router.put("/:id", async (req, res) => {
+router.put("/:id", authorize, checkRole(['ADMIN']), async (req, res) => {
   try {
     const { id } = req.params;
     const { name, duration, price } = req.body;
@@ -46,7 +48,7 @@ router.put("/:id", async (req, res) => {
   }
 });
 
-router.delete("/:id", async (req, res) => {
+router.delete("/:id", authorize, checkRole(['ADMIN']), async (req, res) => {
   try {
     const { id } = req.params;
     const deleteService = await pool.query(

@@ -64,3 +64,47 @@ export interface AvailabilitySlot {
   start_date: string;
   duration: number;
 }
+
+export interface User {
+  id: number;
+  email: string;
+  role: UserRole;
+  name: string;
+}
+
+export enum UserRole {
+  Client = 'CLIENT',
+  Employee = 'EMPLOYEE',
+  Admin = 'ADMIN',
+}
+
+export interface Login {
+  email: string;
+  password: string;
+}
+
+export interface Register {
+  name: string;
+  email: string;
+  password: string;
+}
+
+export interface AuthResponse {
+  token: string;
+  role: string;
+}
+
+export interface ScheduleItem {
+  day_of_week: DayOfWeek;
+  start_time: string;
+  end_time: string;
+  active: boolean;
+}
+
+export interface CreateEmployee {
+  first_name: string;
+  last_name: string;
+  email: string;
+  role: UserRole.Admin | UserRole.Employee;
+  schedule: Omit<ScheduleItem, 'active'>[];
+}

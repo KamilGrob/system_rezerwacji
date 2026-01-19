@@ -1,7 +1,9 @@
 const router = require("express").Router();
 const pool = require("../db");
+const authorize = require("../middleware/authorization");
+const checkRole = require("../middleware/checkRole");
 
-router.post("/", async (req, res) => {
+router.post("/", authorize, checkRole(['CLIENT', 'EMPLOYEE', 'ADMIN']), async (req, res) => {
   try {
     const { client_name, client_email, start_date, employee_id, service_id } = req.body;
 
@@ -52,7 +54,7 @@ router.post("/", async (req, res) => {
   }
 });
 
-router.get("/", async (req, res) => {
+router.get("/", authorize, async (req, res) => {
   try {
     const allAppointments = await pool.query("SELECT * FROM appointments ORDER BY start_date ASC");
     res.json(allAppointments.rows);
@@ -62,7 +64,7 @@ router.get("/", async (req, res) => {
   }
 });
 
-router.patch("/:id/status", async (req, res) => {
+router.patch("/:id/status", authorize, checkRole(['EMPLOYEE', 'ADMIN']), async (req, res) => {
   try {
     const { id } = req.params;
     const { status } = req.body;
@@ -83,7 +85,7 @@ router.patch("/:id/status", async (req, res) => {
   }
 });
 
-router.delete("/:id", async (req, res) => {
+router.delete("/:id", authorize, checkRole(['EMPLOYEE', 'ADMIN']), async (req, res) => {
   try {
     const { id } = req.params;
     const deleteAppointment = await pool.query(
@@ -102,7 +104,7 @@ router.delete("/:id", async (req, res) => {
   }
 });
 
-router.get("/availability", async (req, res) => {
+router.get("/availability", authorize, checkRole(['CLIENT', 'EMPLOYEE', 'ADMIN']), async (req, res) => {
   try {
     const { employee_id, date } = req.query;
 

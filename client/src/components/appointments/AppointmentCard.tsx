@@ -1,6 +1,6 @@
-import { useState } from 'react';
-import { Card, CardContent, CardActions, Typography, Chip, Box, Button } from '@mui/material';
 import { Appointment, AppointmentStatus } from '@/utils/api-dtos';
+import { Box, Button, Card, CardActions, CardContent, Chip, Typography } from '@mui/material';
+import { useState } from 'react';
 
 interface AppointmentCardProps {
   appointment: Appointment;

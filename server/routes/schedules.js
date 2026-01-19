@@ -1,7 +1,9 @@
 const router = require("express").Router();
 const pool = require("../db");
+const authorize = require("../middleware/authorization");
+const checkRole = require("../middleware/checkRole");
 
-router.post("/", async (req, res) => {
+router.post("/", authorize, checkRole(['EMPLOYEE', 'ADMIN']), async (req, res) => {
   try {
     const { employee_id, day_of_week, start_time, end_time } = req.body;
     const newSchedule = await pool.query(
@@ -15,7 +17,7 @@ router.post("/", async (req, res) => {
   }
 });
 
-router.get("/:employeeId", async (req, res) => {
+router.get("/:employeeId", authorize, checkRole(['CLIENT', 'EMPLOYEE', 'ADMIN']), async (req, res) => {
   try {
     const { employeeId } = req.params;
     const schedule = await pool.query(

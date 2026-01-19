@@ -1,16 +1,16 @@
-import { useState, useEffect } from 'react';
-import {
-  Dialog,
-  DialogTitle,
-  DialogContent,
-  DialogActions,
-  Button,
-  TextField,
-  Box,
-} from '@mui/material';
-import { Service } from '@/utils/api-dtos';
-import { useServices } from '@/services/hooks/useServices';
 import NumberField from '@/components/NumberField';
+import { useServices } from '@/services/hooks/useServices';
+import { Service } from '@/utils/api-dtos';
+import {
+  Box,
+  Button,
+  Dialog,
+  DialogActions,
+  DialogContent,
+  DialogTitle,
+  TextField,
+} from '@mui/material';
+import { useEffect, useState } from 'react';
 
 interface EditServiceModalProps {
   service: Service | null;

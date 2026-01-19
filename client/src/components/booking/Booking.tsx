@@ -1,31 +1,28 @@
-import { useState, useMemo } from 'react';
 import {
-  Container,
-  Grid,
-  Paper,
-  Typography,
+  Alert,
   Box,
-  TextField,
+  Button,
+  Container,
   FormControl,
   InputLabel,
-  Select,
   MenuItem,
-  Button,
-  Alert,
+  Paper,
+  Select,
   Snackbar,
+  Typography,
 } from '@mui/material';
+import { useState } from 'react';
 
 import { AdapterDayjs } from '@mui/x-date-pickers/AdapterDayjs';
 import { LocalizationProvider } from '@mui/x-date-pickers/LocalizationProvider';
-import { DateTimePicker } from '@mui/x-date-pickers/DateTimePicker';
-import { renderTimeViewClock } from '@mui/x-date-pickers/timeViewRenderers';
 import dayjs, { Dayjs } from 'dayjs';
 import 'dayjs/locale/pl';
 
+import { useAuth } from '@/context/AuthContext';
 import { useAppointments } from '@/services/hooks/useAppointment';
 import { useEmployees } from '@/services/hooks/useEmployees';
-import { useServices } from '@/services/hooks/useServices';
 import { useSchedules } from '@/services/hooks/useSchedules';
+import { useServices } from '@/services/hooks/useServices';
 import { CreateAppointmentDto } from '@/utils/api-dtos';
 import { DateTimeSlotPicker } from './DateTimeSlotPicker';
 
@@ -33,16 +30,18 @@ export const Booking = () => {
   const { employees } = useEmployees();
   const { services } = useServices();
   const { addAppointment } = useAppointments();
+  const { user } = useAuth();
 
   const [formData, setFormData] = useState<CreateAppointmentDto>({
-    client_name: '',
-    client_email: '',
+    client_name: user.name,
+    client_email: user.email,
     start_date: '',
     employee_id: '',
     service_id: '',
   });
 
   const selectedService = services.find((s) => s.id === Number(formData.service_id));
+  const [viewDate, setViewDate] = useState<Dayjs | null>(dayjs());
 
   const selectedEmployeeId = formData.employee_id ? Number(formData.employee_id) : undefined;
   const { schedules } = useSchedules(selectedEmployeeId);
@@ -62,12 +61,12 @@ export const Booking = () => {
   };
 
   const getTimeConstraints = (date: Dayjs | null) => {
-    if (!date || !schedules.length) return {};
+    if (!date || !schedules.length) return null;
 
     const dayOfWeek = date.day();
     const schedule = schedules.find((s) => s.day_of_week === dayOfWeek);
 
-    if (!schedule) return {};
+    if (!schedule) return null;
 
     const [startHour, startMinute] = schedule.start_time.split(':');
     const [endHour, endMinute] = schedule.end_time.split(':');
@@ -93,8 +92,8 @@ export const Booking = () => {
     if (result.success) {
       setFeedback({ open: true, message: result.message, severity: 'success' });
       setFormData({
-        client_name: '',
-        client_email: '',
+        client_name: user.name,
+        client_email: user.email,
         start_date: '',
         employee_id: '',
         service_id: '',
@@ -104,8 +103,7 @@ export const Booking = () => {
     }
   };
 
-  const selectedDateDayjs = formData.start_date ? dayjs(formData.start_date) : null;
-  const timeConstraints = getTimeConstraints(selectedDateDayjs);
+  const timeConstraints = getTimeConstraints(viewDate);
 
   const isPickerDisabled = !formData.employee_id || !formData.service_id;
 
@@ -122,22 +120,6 @@ export const Booking = () => {
             onSubmit={handleSubmit}
             sx={{ display: 'flex', flexDirection: 'column', gap: 2 }}
           >
-            <TextField
-              label="Imię i Nazwisko"
-              name="client_name"
-              value={formData.client_name}
-              onChange={handleChange}
-              required
-            />
-            <TextField
-              label="Email"
-              name="client_email"
-              type="email"
-              value={formData.client_email}
-              onChange={handleChange}
-              required
-            />
-
             <FormControl fullWidth required>
               <InputLabel>Usługa</InputLabel>
               <Select
@@ -177,9 +159,12 @@ export const Booking = () => {
               <DateTimeSlotPicker
                 employeeId={formData.employee_id === '' ? '' : Number(formData.employee_id)}
                 serviceDuration={selectedService ? selectedService.duration : 30}
-                selectedDate={formData.start_date}
+                currentDate={viewDate}
+                onDateChange={setViewDate}
                 onDateTimeChange={handleDateTimeChange}
                 disabled={!formData.employee_id || !formData.service_id}
+                minTime={timeConstraints?.minTime || null}
+                maxTime={timeConstraints?.maxTime || null}
               />
               {formData.start_date && (
                 <Typography sx={{ mt: 2, fontWeight: 'bold', color: 'green' }}>

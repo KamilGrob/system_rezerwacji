@@ -10,5 +10,5 @@ export const scheduleService = {
   create: async (data: CreateScheduleDto): Promise<Schedule> => {
     const response = await api.post<Schedule>('/schedules', data);
     return response.data;
-  }
+  },
 };

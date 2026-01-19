@@ -1,7 +1,7 @@
-import { Typography, Box, Grid, Divider } from '@mui/material';
+import { Box, Divider, Grid, Typography } from '@mui/material';
 import { ConfirmDialog } from '../common/ConfirmDialog';
-import { useAppointmentsLogic } from './hooks/UseAppointmentsLogic';
 import { AppointmentCard } from './AppointmentCard';
+import { useAppointmentsLogic } from './hooks/UseAppointmentsLogic';
 
 export const Appointments = () => {
   const { groupedAppointments, appointments, loading, modals, actions } = useAppointmentsLogic();

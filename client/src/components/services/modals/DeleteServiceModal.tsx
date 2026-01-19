@@ -1,12 +1,12 @@
 import { useServices } from '@/services/hooks/useServices';
 import { Service } from '@/utils/api-dtos';
 import {
+  Button,
   Dialog,
-  DialogTitle,
+  DialogActions,
   DialogContent,
   DialogContentText,
-  DialogActions,
-  Button,
+  DialogTitle,
 } from '@mui/material';
 
 interface DeleteServiceModalProps {

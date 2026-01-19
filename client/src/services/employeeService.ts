@@ -1,7 +1,6 @@
 import { Employee } from '@/utils/api-dtos';
 import api from '../utils/api';
 
-
 type CreateEmployeeDto = Omit<Employee, 'id'>;
 
 export const employeeService = {
@@ -13,5 +12,5 @@ export const employeeService = {
   create: async (data: CreateEmployeeDto): Promise<Employee> => {
     const response = await api.post<Employee>('/employees', data);
     return response.data;
-  }
+  },
 };

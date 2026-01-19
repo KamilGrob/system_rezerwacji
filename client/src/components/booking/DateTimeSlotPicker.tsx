@@ -1,29 +1,34 @@
-import { useState, useMemo } from 'react';
-import { Box, Typography, Button, CircularProgress, Alert } from '@mui/material';
+import { useAvailability } from '@/services/hooks/useAvailability';
+import { Alert, Box, Button, CircularProgress, Typography } from '@mui/material';
+import { AdapterDayjs } from '@mui/x-date-pickers/AdapterDayjs';
 import { DateCalendar } from '@mui/x-date-pickers/DateCalendar';
 import { LocalizationProvider } from '@mui/x-date-pickers/LocalizationProvider';
-import { AdapterDayjs } from '@mui/x-date-pickers/AdapterDayjs';
 import dayjs, { Dayjs } from 'dayjs';
 import 'dayjs/locale/pl';
-import { useAvailability } from '@/services/hooks/useAvailability';
+import { useMemo, useState } from 'react';
 
-const WORK_START_HOUR = 8;
-const WORK_END_HOUR = 16;
 const SLOT_INTERVAL_MINUTES = 30;
 
 interface DateTimeSlotPickerProps {
   employeeId: number | '';
   serviceDuration: number;
-  selectedDate: string;
+  currentDate: Dayjs | null;
+  onDateChange: (date: Dayjs | null) => void;
   onDateTimeChange: (isoDate: string) => void;
   disabled: boolean;
+  minTime: Dayjs | null;
+  maxTime: Dayjs | null;
 }
 
 export const DateTimeSlotPicker = ({
   employeeId,
   serviceDuration,
+  currentDate,
+  onDateChange,
   onDateTimeChange,
   disabled,
+  minTime,
+  maxTime,
 }: DateTimeSlotPickerProps) => {
   const [date, setDate] = useState<Dayjs | null>(dayjs());
   const [selectedTime, setSelectedTime] = useState<string | null>(null);
@@ -40,11 +45,11 @@ export const DateTimeSlotPicker = ({
   }, [rawBusySlots]);
 
   const generateSlots = () => {
-    if (!date) return [];
+    if (!currentDate || !minTime || !maxTime) return [];
 
     const slots = [];
-    let currentTime = date.hour(WORK_START_HOUR).minute(0).second(0);
-    const endTime = date.hour(WORK_END_HOUR).minute(0).second(0);
+    let currentTime = currentDate.hour(minTime.hour()).minute(minTime.minute()).second(0);
+    const endTime = currentDate.hour(maxTime.hour()).minute(maxTime.minute()).second(0);
 
     while (currentTime.isBefore(endTime)) {
       const potentialEnd = currentTime.add(serviceDuration, 'minute');
@@ -66,8 +71,8 @@ export const DateTimeSlotPicker = ({
     return slots;
   };
 
-  const handleDateChange = (newDate: Dayjs | null) => {
-    setDate(newDate);
+  const handleDateChangeInternal = (newDate: Dayjs | null) => {
+    onDateChange(newDate);
     setSelectedTime(null);
     onDateTimeChange('');
   };
@@ -90,7 +95,12 @@ export const DateTimeSlotPicker = ({
           <Typography variant="subtitle2" gutterBottom>
             1. Wybierz dzień
           </Typography>
-          <DateCalendar value={date} onChange={handleDateChange} disablePast views={['day']} />
+          <DateCalendar
+            value={date}
+            onChange={handleDateChangeInternal}
+            disablePast
+            views={['day']}
+          />
         </Box>
 
         <Box sx={{ flex: 1 }}>

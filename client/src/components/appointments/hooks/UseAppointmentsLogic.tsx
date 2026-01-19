@@ -1,6 +1,6 @@
-import { useState, useMemo } from 'react';
 import { useAppointments } from '@/services/hooks/useAppointment';
 import { Appointment, AppointmentStatus } from '@/utils/api-dtos';
+import { useMemo, useState } from 'react';
 
 export const useAppointmentsLogic = () => {
   const { appointments, updateStatus, deleteAppointment } = useAppointments();
