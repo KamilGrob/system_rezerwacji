@@ -3,6 +3,7 @@ const cors = require("cors");
 const pool = require("./db");
 const bcrypt = require("bcrypt");
 require("dotenv").config();
+const path = require("path");
 
 const app = express();
 
@@ -85,8 +86,10 @@ app.use("/api/schedules", require("./routes/schedules"));
 app.use("/api/appointments", require("./routes/appointments"));
 app.use("/api/auth", require("./routes/jwtAuth"));
 
-app.get("/", (req, res) => {
-  res.send("API Systemu Rezerwacji działa!");
+app.use(express.static(path.join(__dirname, '../client/out')));
+
+app.get(/.*/, (req, res) => {
+  res.sendFile(path.join(__dirname, '../client/out', 'index.html'));
 });
 
 const PORT = process.env.PORT || 5000;

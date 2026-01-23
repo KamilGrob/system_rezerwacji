@@ -1,5 +1,4 @@
-import { AuthProvider } from '@/context/AuthContext';
-import { CssBaseline } from '@mui/material';
+import Providers from '@/context/Providers';
 import type { Metadata } from 'next';
 import { Inter } from 'next/font/google';
 import Navbar from '../components/Navbar';
@@ -15,11 +14,10 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
   return (
     <html lang="pl">
       <body className={inter.className}>
-        <AuthProvider>
+        <Providers>
           <Navbar />
-          <CssBaseline />
-          {children}
-        </AuthProvider>
+          <main>{children}</main>
+        </Providers>
       </body>
     </html>
   );

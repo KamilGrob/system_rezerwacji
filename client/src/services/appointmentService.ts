@@ -7,11 +7,6 @@ import {
 import api from '../utils/api';
 
 export const appointmentService = {
-  getAll: async (): Promise<Appointment[]> => {
-    const response = await api.get<Appointment[]>('/appointments');
-    return response.data;
-  },
-
   create: async (data: CreateAppointmentDto): Promise<Appointment> => {
     const response = await api.post<Appointment>('/appointments', data);
     return response.data;

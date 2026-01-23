@@ -12,6 +12,7 @@ import {
   TextField,
   Typography,
 } from '@mui/material';
+import { enqueueSnackbar } from 'notistack';
 import { useState } from 'react';
 import { ScheduleEditor } from './ScheduleEditor';
 
@@ -70,7 +71,9 @@ export const CreateEmployeeForm = ({ onSubmit, loading, serverError }: CreateEmp
       setLastName('');
       setEmail('');
       setIsAdmin(false);
-      alert('Pracownik dodany! Hasło tymczasowe: Start123!');
+      enqueueSnackbar('Pracownik dodany poprawnie', {
+        variant: 'success',
+      });
     }
   };
 

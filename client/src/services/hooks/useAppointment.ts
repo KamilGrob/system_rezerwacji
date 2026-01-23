@@ -1,11 +1,15 @@
-import { AppointmentStatus, CreateAppointmentDto } from '@/utils/api-dtos';
+import { fetcher } from '@/utils/api';
+import { Appointment, AppointmentStatus, CreateAppointmentDto } from '@/utils/api-dtos';
 import useSWR from 'swr';
 import { appointmentService } from '../appointmentService';
 
 const APPOINTMENTS_KEY = '/appointments';
 
 export const useAppointments = () => {
-  const { data, error, isLoading, mutate } = useSWR(APPOINTMENTS_KEY, appointmentService.getAll);
+  const { data, error, isLoading, mutate } = useSWR<Appointment[]>(
+    `${APPOINTMENTS_KEY}?expand=employee,service`,
+    fetcher
+  );
 
   const addAppointment = async (dto: CreateAppointmentDto) => {
     try {

@@ -43,6 +43,9 @@ export interface Appointment {
   status: AppointmentStatus;
   employee_id: number;
   service_id: number;
+
+  employee?: Employee;
+  service?: Service;
 }
 
 export interface CreateAppointmentDto {

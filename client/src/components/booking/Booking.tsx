@@ -1,5 +1,4 @@
 import {
-  Alert,
   Box,
   Button,
   Container,
@@ -8,7 +7,6 @@ import {
   MenuItem,
   Paper,
   Select,
-  Snackbar,
   Typography,
 } from '@mui/material';
 import { useState } from 'react';
@@ -24,6 +22,7 @@ import { useEmployees } from '@/services/hooks/useEmployees';
 import { useSchedules } from '@/services/hooks/useSchedules';
 import { useServices } from '@/services/hooks/useServices';
 import { CreateAppointmentDto } from '@/utils/api-dtos';
+import { enqueueSnackbar } from 'notistack';
 import { DateTimeSlotPicker } from './DateTimeSlotPicker';
 
 export const Booking = () => {
@@ -45,16 +44,6 @@ export const Booking = () => {
 
   const selectedEmployeeId = formData.employee_id ? Number(formData.employee_id) : undefined;
   const { schedules } = useSchedules(selectedEmployeeId);
-
-  const [feedback, setFeedback] = useState<{
-    open: boolean;
-    message: string;
-    severity: 'success' | 'error';
-  }>({
-    open: false,
-    message: '',
-    severity: 'success',
-  });
 
   const handleDateTimeChange = (isoDate: string) => {
     setFormData((prev) => ({ ...prev, start_date: isoDate }));
@@ -90,7 +79,9 @@ export const Booking = () => {
     });
 
     if (result.success) {
-      setFeedback({ open: true, message: result.message, severity: 'success' });
+      enqueueSnackbar(result.message, {
+        variant: 'success',
+      });
       setFormData({
         client_name: user.name,
         client_email: user.email,
@@ -99,7 +90,9 @@ export const Booking = () => {
         service_id: '',
       });
     } else {
-      setFeedback({ open: true, message: result.message, severity: 'error' });
+      enqueueSnackbar(result.message, {
+        variant: 'error',
+      });
     }
   };
 
@@ -130,7 +123,7 @@ export const Booking = () => {
               >
                 {services.map((s) => (
                   <MenuItem key={s.id} value={s.id}>
-                    {s.name} ({s.price} PLN)
+                    {`${s.name} ${s.duration} min. (${s.price} PLN)`}
                   </MenuItem>
                 ))}
               </Select>
@@ -177,17 +170,6 @@ export const Booking = () => {
             </Button>
           </Box>
         </Paper>
-
-        <Snackbar
-          open={feedback.open}
-          autoHideDuration={6000}
-          onClose={() => setFeedback({ ...feedback, open: false })}
-          anchorOrigin={{ vertical: 'bottom', horizontal: 'center' }}
-        >
-          <Alert severity={feedback.severity} sx={{ width: '100%' }}>
-            {feedback.message}
-          </Alert>
-        </Snackbar>
       </Container>
     </LocalizationProvider>
   );

@@ -6,7 +6,7 @@ import { CreateEmployeeForm } from './CreateEmployeeForm';
 import { EmployeeList } from './EmployeeList';
 
 export const Employees = () => {
-  const { employees, loading, error, addEmployee } = useEmployees();
+  const { employees, loading, error, addEmployee, loadMore, hasMore, loadingMore } = useEmployees();
 
   return (
     <Container maxWidth="md">
@@ -16,7 +16,13 @@ export const Employees = () => {
 
       <CreateEmployeeForm onSubmit={addEmployee} loading={loading} serverError={error} />
 
-      <EmployeeList employees={employees} loading={loading} />
+      <EmployeeList
+        employees={employees}
+        loading={loading}
+        loadMore={loadMore}
+        hasMore={hasMore}
+        loadingMore={loadingMore}
+      />
     </Container>
   );
 };

@@ -50,6 +50,10 @@ export const AppointmentCard = ({
           })}
         </Typography>
         <Typography variant="body2">Email: {appointment.client_email}</Typography>
+        <Typography variant="body2">{`Usługa: ${appointment.service.name} (${appointment.service.duration} min)`}</Typography>
+        <Typography variant="body2">
+          Pracownik: {appointment.employee.first_name} {appointment.employee.last_name}
+        </Typography>
       </CardContent>
 
       <Box sx={{ minHeight: '52px', display: 'flex', alignItems: 'end' }}>

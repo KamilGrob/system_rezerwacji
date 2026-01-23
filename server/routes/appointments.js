@@ -56,8 +56,46 @@ router.post("/", authorize, checkRole(['CLIENT', 'EMPLOYEE', 'ADMIN']), async (r
 
 router.get("/", authorize, async (req, res) => {
   try {
-    const allAppointments = await pool.query("SELECT * FROM appointments ORDER BY start_date ASC");
-    res.json(allAppointments.rows);
+    const expandParam = req.query.expand || "";
+    const expands = expandParam.split(',').map(s => s.trim());
+
+    let selectClause = "SELECT a.*";
+    let joinClause = "";
+
+    if (expands.includes('employee')) {
+      selectClause += `, 
+        json_build_object(
+          'id', e.id, 
+          'first_name', e.first_name, 
+          'last_name', e.last_name
+        ) as employee`;
+      
+      joinClause += " LEFT JOIN employees e ON a.employee_id = e.id";
+    }
+
+    if (expands.includes('service')) {
+      selectClause += `, 
+        json_build_object(
+          'id', s.id, 
+          'name', s.name, 
+          'price', s.price, 
+          'duration', s.duration
+        ) as service`;
+        
+      joinClause += " LEFT JOIN services s ON a.service_id = s.id";
+    }
+
+    const query = `
+      ${selectClause}
+      FROM appointments a
+      ${joinClause}
+      ORDER BY a.start_date ASC
+    `;
+
+    const result = await pool.query(query);
+    
+    res.json(result.rows);
+
   } catch (err) {
     console.error(err.message);
     res.status(500).send("Błąd serwera");
